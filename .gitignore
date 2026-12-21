@@ -1,0 +1,58 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# === Virtual Environments ===
+.venv/
+venv/
+env/
+ENV/
+
+# === Jupyter / Colab ===
+.ipynb_checkpoints/
+
+# === Secrets, Credentials & Local Datasets ===
+secrets/
+.env
+.env.*
+kaggle.json
+*.zip
+*.tar.gz
+*.rar
+Vietnam License Plate*/
+datasets/
+
+# === Training / Evaluation Outputs ===
+runs/
+outputs/
+logs/
+wandb/
+
+# === Pretrained Weights tải tạm ở thư mục gốc (vẫn giữ models/best.pt) ===
+yolov8*.pt
+yolo*.pt
+*.onnx
+*.engine
+
+# === IDE & OS ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === File tạm của Word / Excel khi làm báo cáo ===
+~$*.docx
+~$*.xlsx
+~$*.pptx
