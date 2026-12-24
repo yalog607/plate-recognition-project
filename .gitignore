@@ -56,3 +56,6 @@ desktop.ini
 ~$*.docx
 ~$*.xlsx
 ~$*.pptx
+
+# === Ghi chú nội bộ (không push lên GitHub) ===
+docs/.thuat-toan-muc-1-2-1-4.md
