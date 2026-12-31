@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111310">
+  <title>PlateLab — Nhận dạng biển số xe</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23d5f99e'/%3E%3Cpath d='M13 10h-3v4m13-4h3v4m-16 8v4h3m13-4v4h-3m-13-8h16' fill='none' stroke='%23202a16' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-scan" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M4 12h16"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 3-4 6 6"/></symbol>
+    <symbol id="icon-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="PlateLab, trang chủ">
+        <span class="brand-mark"><svg><use href="#icon-scan"/></svg></span>
+        <span>plate<span class="accent">lab</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="source-title">
+        <div class="panel-head">
+          <div class="head-title"><svg><use href="#icon-image"/></svg><h2 id="source-title">Nguồn đầu vào</h2></div>
+          <div class="modes" role="group" aria-label="Loại đầu vào">
+            <button type="button" data-mode="image" aria-pressed="true"><svg><use href="#icon-image"/></svg>Ảnh</button>
+            <button type="button" data-mode="video" aria-pressed="false"><svg><use href="#icon-video"/></svg>Video</button>
+            <button type="button" data-mode="camera" aria-pressed="false"><svg><use href="#icon-camera"/></svg>Camera</button>
+          </div>
+        </div>
+
+        <input type="file" id="file" hidden>
+        <div class="viewport" id="viewport">
+          <div class="image-frame" id="image-frame" hidden>
+            <img id="preview" alt="Ảnh xe đầu vào">
+            <div id="boxes" aria-hidden="true"></div>
+          </div>
+          <video id="video" playsinline preload="metadata" hidden></video>
+          <div id="empty-source" class="empty-source" hidden>
+            <svg><use href="#icon-upload"/></svg>
+            <strong id="empty-title"></strong>
+            <span id="empty-description"></span>
+          </div>
+          <div class="frame-label" id="frame-label" hidden><i></i><span id="source-label"></span></div>
+        </div>
+        <div class="input-actions">
+          <div class="source-actions">
+            <button class="quiet" id="choose"><svg><use href="#icon-upload"/></svg><span>Chọn ảnh</span></button>
+            <button class="text-button" id="sample">Dùng ảnh mẫu</button>
+            <button class="text-button" id="resume" hidden>Về nguồn phát</button>
+            <button class="text-button" id="stop-camera" hidden>Tắt camera</button>
+          </div>
+          <label class="threshold">Phân ngưỡng
+            <select id="threshold">
+              <option value="adaptive">Thích ứng</option>
+              <option value="otsu">Otsu</option>
+            </select>
+          </label>
+        </div>
+        <p id="notice" class="notice" role="status" hidden></p>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="result-title" aria-busy="false">
+        <div class="panel-head">
+          <div class="head-title"><svg><use href="#icon-scan"/></svg><h2 id="result-title">Kết quả nhận dạng</h2></div>
+          <span class="status" id="status" role="status">Sẵn sàng</span>
+        </div>
+        <div class="result-content">
+          <div class="plate-display">
+            <span class="corner top-left"></span><span class="corner top-right"></span>
+            <span class="corner bottom-left"></span><span class="corner bottom-right"></span>
+            <span class="micro">BIỂN SỐ ĐỌC ĐƯỢC</span>
+            <strong id="plate-text">—</strong>
+            <button id="copy" class="copy" aria-label="Sao chép biển số" title="Sao chép biển số" disabled><svg><use href="#icon-copy"/></svg></button>
+          </div>
+          <div id="plate-selector" class="plate-selector" hidden></div>
+          <dl class="stats">
+            <div><dt>Tin cậy phát hiện</dt><dd id="det-conf">—</dd></div>
+            <div><dt>Tin cậy OCR</dt><dd id="ocr-conf">—</dd></div>
+            <div><dt>Loại biển</dt><dd id="plate-type">—</dd></div>
+            <div><dt>Thời gian xử lý</dt><dd id="elapsed">—</dd></div>
+          </dl>
+          <p class="result-note" id="result-note">Chọn nguồn đầu vào rồi chạy nhận dạng.</p>
+          <button class="primary" id="recognize"><svg><use href="#icon-scan"/></svg><span>Chạy nhận dạng</span><svg class="trailing"><use href="#icon-arrow"/></svg></button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel pipeline-panel" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="panel-head">
+        <div class="head-title"><svg><use href="#icon-layers"/></svg><h2 id="pipeline-title">Ảnh trung gian</h2></div>
+        <div class="pipeline-controls">
+          <span id="step-count"></span>
+          <button class="text-button" id="prev-step" aria-label="Cuộn sang trái" hidden>←</button>
+          <button class="text-button" id="next-step" aria-label="Cuộn sang phải" hidden>→</button>
+        </div>
+      </div>
+      <p class="pipeline-empty" id="pipeline-empty">Sau khi nhận dạng, chọn một ảnh để xem chi tiết hoặc tải về.</p>
+      <div class="steps" id="steps" hidden></div>
+      <div class="characters" id="characters" hidden>
+        <h3>Ký tự tách được · EasyOCR đối chiếu</h3>
+        <div id="glyphs"></div>
+      </div>
+    </section>
+
+    <footer><span>PlateLab · Nhận dạng biển số xe</span></footer>
+  </main>
+
+  <dialog id="stage-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><form method="dialog"><button class="quiet" aria-label="Đóng"><svg><use href="#icon-close"/></svg></button></form></div>
+    <img id="stage-image" alt="">
+    <a id="download" class="quiet" download>Tải ảnh về</a>
+  </dialog>
+</body>
+</html>

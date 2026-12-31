@@ -59,3 +59,7 @@ desktop.ini
 
 # === Ghi chú nội bộ (không push lên GitHub) ===
 docs/.thuat-toan-muc-1-2-1-4.md
+
+# Local OCR cache and the bundled FastPlateOCR model
+.weights/
+!models/cct_s_v2_global.onnx
